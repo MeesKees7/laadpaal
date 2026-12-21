@@ -13,8 +13,7 @@ Interactief dashboard voor laadsessies van een Powerdale Nexxtender-laadpaal, ge
 - 5 sessies hebben 0 kWh (afgebroken, stopreden 0x40) — bewaard in de data, standaard verborgen in het dashboard.
 - Geen badge-/laadpas-ID's aanwezig in de export (autorisatieveld leeg).
 
-## Nieuwe data verwerken
-```bash
-python3 decode_cdr.py 2145-00079-B1_CDR_<timestamp>.txt sessions.json
-```
-Plaats daarna de nieuwe `sessions.json` in `const SESSIONS = [...]` in het dashboard (of laad het bestand dynamisch).
+## Nieuwe data toevoegen
+**In het dashboard zelf (aanbevolen):** ga naar het panel "Nieuwe data toevoegen" en sleep daar een nieuwe CDR-export (.txt) of `sessions.json` naartoe. De site decodeert het bestand in je browser, voegt nieuwe sessies toe (zonder duplicaten) en bewaart alles in localStorage. Met "Herstel oorspronkelijke data" zet je alles terug. De data verlaat je browser niet.
+
+**Via de command line:** `python3 decode_cdr.py <CDR-bestand> sessions.json` — handig als je de ingebouwde data in het bestand zelf wilt vervangen (`const BASE_SESSIONS` in het dashboard).
