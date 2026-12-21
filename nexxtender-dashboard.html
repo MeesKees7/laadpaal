@@ -32,6 +32,7 @@ select,input[type=checkbox]{background:var(--card2);color:var(--text);border:1px
 .panel h2{font-size:1rem;font-weight:600;margin-bottom:14px;color:var(--text)}
 .panel .note{color:var(--muted);font-size:.78rem;margin-top:10px}
 .chart-box{position:relative;height:320px}
+.chart-box.tall{height:420px}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 th{position:sticky;top:0;background:var(--card2);color:var(--muted);text-align:left;padding:10px 12px;cursor:pointer;user-select:none;white-space:nowrap;border-bottom:1px solid var(--border)}
@@ -71,10 +72,7 @@ footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
 
 <div class="grid">
   <div class="panel"><h2>Maandoverzicht — kWh per maand</h2><div class="chart-box"><canvas id="chartMonth"></canvas></div></div>
-  <div class="grid two">
-    <div class="panel"><h2>Sessie-overzicht — kWh per sessie</h2><div class="chart-box"><canvas id="chartSession"></canvas></div></div>
-    <div class="panel"><h2>Verdeling per stopreden — totaal kWh</h2><div class="chart-box"><canvas id="chartReason"></canvas><p class="note">Geen badge-/laadpas-ID's aanwezig in de export; de verdeling toont daarom de stopreden-codes uit de CDR-records.</p></div></div>
-  </div>
+  <div class="panel"><h2>Sessie-overzicht — kWh per sessie</h2><div class="chart-box tall"><canvas id="chartSession"></canvas></div></div>
   <div class="panel">
     <div class="toolbar">
       <h2 style="margin:0">Gedetailleerde sessietabel <span style="color:var(--muted);font-weight:400" id="tblCount"></span></h2>
@@ -531,16 +529,7 @@ function renderCharts(rows){
     type:'bar',
     data:{labels:ss.map((s,i)=>s.date+' '+s.time),
           datasets:[{label:'kWh',data:ss.map(s=>s.kwh),backgroundColor:ss.map(s=>s.abort?'#f59e0b':'#22c55e'),borderRadius:4,maxBarThickness:26}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt3(c.raw)+' kWh'}}},scales:{x:{ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:12}},y:{beginAtZero:true,title:{display:true,text:'kWh'}}}}
-  });
-
-  const byReason = {};
-  rows.forEach(s=>{ byReason[s.reasonTxt]=(byReason[s.reasonTxt]||0)+s.kwh; });
-  const rk = Object.keys(byReason);
-  charts.reason = new Chart(document.getElementById('chartReason'),{
-    type:'doughnut',
-    data:{labels:rk.map(k=>k+' ('+fmt2(byReason[k])+' kWh)'),datasets:[{data:rk.map(k=>byReason[k]),backgroundColor:['#22c55e','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#14b8a6'],borderWidth:0}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:10}}}}
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt3(c.raw)+' kWh'}}},scales:{x:{ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:16}},y:{beginAtZero:true,title:{display:true,text:'kWh'}}}}
   });
 }
 
