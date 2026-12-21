@@ -45,6 +45,14 @@ tr:hover td{background:rgba(59,130,246,.06)}
 .badge.abort{background:rgba(245,158,11,.15);color:#fbbf24}
 .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:.9rem;font-weight:600;cursor:pointer}
 .btn:hover{background:#2f6fd8}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--muted);font-weight:500}
+.btn.ghost:hover{color:var(--text);border-color:var(--accent)}
+.dropzone{border:2px dashed var(--border);border-radius:12px;padding:24px;text-align:center;color:var(--muted);font-size:.9rem;cursor:pointer;transition:border-color .2s,background .2s}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent);background:rgba(59,130,246,.05);color:var(--text)}
+.dropzone .link{color:var(--accent);cursor:pointer;text-decoration:underline}
+#importStatus{margin-top:10px;font-size:.82rem;color:var(--muted);min-height:1.2em}
+#importStatus.ok{color:var(--accent2)} #importStatus.err{color:#ef4444}
+
 .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
 @media(max-width:600px){.kpi .value{font-size:1.5rem}}
@@ -63,6 +71,13 @@ footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
   <div class="kpi amber"><div class="label">Gemiddeld per sessie</div><div class="value" id="kpiAvg">–</div><div class="sub">kWh per sessie</div></div>
 </div>
 
+<div class="panel" style="margin-bottom:20px">
+  <h2>Nieuwe data toevoegen</h2>
+  <div id="dropZone" class="dropzone">Sleep hier een CDR-export (.txt) of sessions.json — of <span class="link">kies een bestand</span></div>
+  <input type="file" id="fileInput" accept=".txt,.json" multiple hidden>
+  <div id="importStatus"></div>
+  <button class="btn ghost" id="btnReset" style="margin-top:10px">&#8635; Herstel oorspronkelijke data</button>
+</div>
 <div class="filters">
   <div><label for="fYear">Jaar</label><select id="fYear"></select></div>
   <div><label for="fMonth">Maand</label><select id="fMonth"></select></div>
@@ -97,12 +112,12 @@ footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
   <strong>Datakwaliteit:</strong> 39 CDR-records gedecodeerd (start/unix-tijdstempel, stop, meterstand voor/na in Wh, stopreden, CRC).
   5 sessies hebben 0 kWh (afgebroken of zonder energietransfer, stopreden 0x40) — ze blijven in de dataset maar worden standaard verborgen via het filter.
   De meterstand in Wh is per sessie naar kWh omgerekend ((eind − begin)/1000). De klok van de laadpaal staat op 2026; tijdstempels zijn ongewijzigd overgenomen.
-  Er zijn geen badge-/laadpas-ID's in de export aangetroffen (autorisatieveld is leeg).
+  Er zijn geen badge-/laadpas-ID's in de export aangetroffen (autorisatieveld is leeg). Geüploade data wordt uitsluitend lokaal (localStorage) in je browser bewaard en verdwijnt met de knop “Herstel oorspronkelijke data”.
 </footer>
 </div>
 
 <script>
-const SESSIONS = [
+const BASE_SESSIONS = [
  {
   "start": "2026-07-28T15:00:49",
   "stop": "2026-07-29T10:44:10",
@@ -470,7 +485,102 @@ function enrich(s){
     abort: s.kwh===0,
   });
 }
-const ALL = SESSIONS.map(enrich);
+
+let ALL = [];
+
+const LS_KEY = 'nexxtender-sessions-v1';
+const REASONS = {0x40:"Afgebroken / geen energie",0x44:"Normaal gestopt",0x45:"Normaal gestopt",0x46:"Gestopt",0x4d:"Normaal gestopt",0x50:"Gestopt"};
+
+function decodeCdr(text){
+  const out = [];
+  for (const line of text.split(/\r?\n/)){
+    const parts = line.split(/\s+/);
+    if (!parts || parts[0] !== '<' || parts.length < 4) continue;
+    let b;
+    try { b = Uint8Array.from(parts[3].match(/../g).map(h=>parseInt(h,16))); }
+    catch(e){ continue; }
+    if (b.length < 30) continue;
+    const u32 = o => (b[o] | b[o+1]<<8 | b[o+2]<<16 | b[o+3]<<24) >>> 0;
+    const s = u32(12), ms = u32(16), e = u32(20), me = u32(24), r = b[28];
+    if (!(s > 1500000000 && e > 1500000000 && e >= s && ms <= me)) continue;
+    out.push({
+      start: new Date(s*1000).toISOString(),
+      stop: new Date(e*1000).toISOString(),
+      durMin: Math.round((e-s)/60*10)/10,
+      wh: me-ms,
+      kwh: Math.round((me-ms)/1000*1000)/1000,
+      reason: r,
+      reasonTxt: REASONS[r] || ("Onbekend ("+r.toString(16).padStart(2,"0")+")"),
+    });
+  }
+  return out;
+}
+
+function normalize(list){
+  const seen = new Set(); const merged = [];
+  for (const s of list){
+    const k = s.start+'|'+s.wh;
+    if (seen.has(k)) continue;
+    seen.add(k); merged.push(s);
+  }
+  return merged.sort((a,b)=>a.start.localeCompare(b.start));
+}
+function loadStored(){ try { return JSON.parse(localStorage.getItem(LS_KEY)); } catch(e){ return null; } }
+function storeSessions(list){ try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch(e){} }
+function rebuild(list){
+  ALL = normalize(list).map(enrich);
+  initFilters();
+  render();
+}
+
+function setStatus(msg, cls){
+  const el = document.getElementById('importStatus');
+  el.textContent = msg; el.className = cls || '';
+}
+function handleFiles(files){
+  const current = ALL.map(s=>({start:s.start, stop:s.stop, durMin:s.durMin, wh:s.wh, kwh:s.kwh, reason:s.reason, reasonTxt:s.reasonTxt}));
+  const before = new Set(current.map(s=>s.start+'|'+s.wh));
+  const pending = Array.from(files || []);
+  if (!pending.length) return;
+  let added = 0, skipped = 0, done = 0;
+  setStatus('Bezig met verwerken…');
+  pending.forEach(f => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const txt = String(reader.result);
+        let recs;
+        if (/^\s*[{[]/.test(txt)) {
+          recs = JSON.parse(txt);
+          if (!Array.isArray(recs)) throw new Error('geen array');
+        } else {
+          recs = decodeCdr(txt);
+        }
+        recs.forEach(r => {
+          const k = r.start+'|'+r.wh;
+          if (before.has(k)) { skipped++; return; }
+          before.add(k); current.push(r); added++;
+        });
+      } catch(err){ skipped++; }
+      if (++done === pending.length){
+        storeSessions(current);
+        rebuild(current);
+        setStatus(added+' sessie(s) toegevoegd'+(skipped ? ', '+skipped+' overgeslagen (dubbel of ongeldig)' : '')+'. Data is lokaal in je browser bewaard.','ok');
+      }
+    };
+    reader.readAsText(f);
+  });
+}
+document.getElementById('dropZone').addEventListener('click',()=>document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change',e=>{ handleFiles(e.target.files); e.target.value=''; });
+['dragover','dragenter'].forEach(ev=>document.getElementById('dropZone').addEventListener(ev,e=>{e.preventDefault();e.currentTarget.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>document.getElementById('dropZone').addEventListener(ev,e=>{e.preventDefault();e.currentTarget.classList.remove('drag');}));
+document.getElementById('dropZone').addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
+document.getElementById('btnReset').addEventListener('click',()=>{
+  localStorage.removeItem(LS_KEY);
+  rebuild(BASE_SESSIONS);
+  setStatus('Oorspronkelijke data hersteld.');
+});
 
 let charts = {};
 function getFiltered(){
@@ -574,8 +684,7 @@ function render(){
   const rows = getFiltered();
   renderKpis(rows); renderCharts(rows); renderTable(rows);
 }
-initFilters();
-render();
+rebuild(loadStored() || BASE_SESSIONS);
 </script>
 </body>
 </html>
