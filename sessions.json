@@ -1,0 +1,353 @@
+[
+ {
+  "start": "2026-07-28T15:00:49",
+  "stop": "2026-07-29T10:44:10",
+  "durMin": 1183.3,
+  "wh": 8013,
+  "kwh": 8.013,
+  "reason": 69,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-01T10:59:39",
+  "stop": "2026-08-01T20:12:57",
+  "durMin": 553.3,
+  "wh": 0,
+  "kwh": 0.0,
+  "reason": 64,
+  "reasonTxt": "Afgebroken / geen energie"
+ },
+ {
+  "start": "2026-08-02T10:46:57",
+  "stop": "2026-08-02T13:36:19",
+  "durMin": 169.4,
+  "wh": 0,
+  "kwh": 0.0,
+  "reason": 64,
+  "reasonTxt": "Afgebroken / geen energie"
+ },
+ {
+  "start": "2026-08-02T13:36:21",
+  "stop": "2026-08-03T12:55:26",
+  "durMin": 1399.1,
+  "wh": 36299,
+  "kwh": 36.299,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-03T14:35:12",
+  "stop": "2026-08-05T11:21:25",
+  "durMin": 2686.2,
+  "wh": 20976,
+  "kwh": 20.976,
+  "reason": 69,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-08T11:36:43",
+  "stop": "2026-08-08T20:24:08",
+  "durMin": 527.4,
+  "wh": 43045,
+  "kwh": 43.045,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-09T14:42:07",
+  "stop": "2026-08-10T08:00:57",
+  "durMin": 1038.8,
+  "wh": 4968,
+  "kwh": 4.968,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-15T11:11:39",
+  "stop": "2026-08-18T09:33:17",
+  "durMin": 4221.6,
+  "wh": 39966,
+  "kwh": 39.966,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-20T14:30:17",
+  "stop": "2026-08-20T17:24:40",
+  "durMin": 174.4,
+  "wh": 8208,
+  "kwh": 8.208,
+  "reason": 69,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-21T14:32:00",
+  "stop": "2026-08-22T08:31:18",
+  "durMin": 1079.3,
+  "wh": 4719,
+  "kwh": 4.719,
+  "reason": 68,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-22T15:56:35",
+  "stop": "2026-08-22T17:05:08",
+  "durMin": 68.5,
+  "wh": 3510,
+  "kwh": 3.51,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-24T15:21:12",
+  "stop": "2026-08-25T08:55:01",
+  "durMin": 1053.8,
+  "wh": 16962,
+  "kwh": 16.962,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-26T14:20:00",
+  "stop": "2026-08-26T14:20:13",
+  "durMin": 0.2,
+  "wh": 0,
+  "kwh": 0.0,
+  "reason": 64,
+  "reasonTxt": "Afgebroken / geen energie"
+ },
+ {
+  "start": "2026-08-26T14:20:17",
+  "stop": "2026-08-26T14:20:31",
+  "durMin": 0.2,
+  "wh": 0,
+  "kwh": 0.0,
+  "reason": 64,
+  "reasonTxt": "Afgebroken / geen energie"
+ },
+ {
+  "start": "2026-08-26T14:20:37",
+  "stop": "2026-08-28T15:07:31",
+  "durMin": 2926.9,
+  "wh": 17831,
+  "kwh": 17.831,
+  "reason": 69,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-29T12:11:03",
+  "stop": "2026-08-29T13:15:01",
+  "durMin": 64.0,
+  "wh": 9952,
+  "kwh": 9.952,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-29T14:36:13",
+  "stop": "2026-08-30T13:04:10",
+  "durMin": 1348.0,
+  "wh": 26880,
+  "kwh": 26.88,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-08-30T14:25:07",
+  "stop": "2026-08-31T11:46:17",
+  "durMin": 1281.2,
+  "wh": 7793,
+  "kwh": 7.793,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-09-18T15:50:32",
+  "stop": "2026-09-19T12:08:13",
+  "durMin": 1217.7,
+  "wh": 37192,
+  "kwh": 37.192,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-09-23T15:30:27",
+  "stop": "2026-09-25T05:58:02",
+  "durMin": 2307.6,
+  "wh": 24069,
+  "kwh": 24.069,
+  "reason": 68,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-09-25T10:40:09",
+  "stop": "2026-09-26T12:33:39",
+  "durMin": 1553.5,
+  "wh": 26170,
+  "kwh": 26.17,
+  "reason": 68,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-10-04T16:48:23",
+  "stop": "2026-10-04T17:43:43",
+  "durMin": 55.3,
+  "wh": 8679,
+  "kwh": 8.679,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-10-05T15:00:12",
+  "stop": "2026-10-06T06:10:56",
+  "durMin": 910.7,
+  "wh": 0,
+  "kwh": 0.0,
+  "reason": 64,
+  "reasonTxt": "Afgebroken / geen energie"
+ },
+ {
+  "start": "2026-10-06T06:11:02",
+  "stop": "2026-10-06T15:15:23",
+  "durMin": 544.4,
+  "wh": 25524,
+  "kwh": 25.524,
+  "reason": 69,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-10-09T18:10:26",
+  "stop": "2026-10-10T08:50:01",
+  "durMin": 879.6,
+  "wh": 38715,
+  "kwh": 38.715,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-10-17T16:23:13",
+  "stop": "2026-10-18T11:42:49",
+  "durMin": 1159.6,
+  "wh": 43939,
+  "kwh": 43.939,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-10-21T14:54:08",
+  "stop": "2026-10-22T09:34:12",
+  "durMin": 1120.1,
+  "wh": 46233,
+  "kwh": 46.233,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-10-28T15:30:17",
+  "stop": "2026-10-28T16:31:54",
+  "durMin": 61.6,
+  "wh": 2973,
+  "kwh": 2.973,
+  "reason": 68,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-10-28T16:32:10",
+  "stop": "2026-10-28T18:59:08",
+  "durMin": 147.0,
+  "wh": 6754,
+  "kwh": 6.754,
+  "reason": 69,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-10-28T19:03:35",
+  "stop": "2026-10-28T19:32:57",
+  "durMin": 29.4,
+  "wh": 2053,
+  "kwh": 2.053,
+  "reason": 70,
+  "reasonTxt": "Gestopt"
+ },
+ {
+  "start": "2026-10-28T19:45:40",
+  "stop": "2026-10-29T11:11:37",
+  "durMin": 926.0,
+  "wh": 29026,
+  "kwh": 29.026,
+  "reason": 80,
+  "reasonTxt": "Gestopt"
+ },
+ {
+  "start": "2026-10-29T15:17:08",
+  "stop": "2026-10-30T06:43:57",
+  "durMin": 926.8,
+  "wh": 39462,
+  "kwh": 39.462,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-11-04T13:56:35",
+  "stop": "2026-11-05T06:50:24",
+  "durMin": 1013.8,
+  "wh": 50180,
+  "kwh": 50.18,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-11-13T14:00:54",
+  "stop": "2026-11-13T17:51:02",
+  "durMin": 230.1,
+  "wh": 11021,
+  "kwh": 11.021,
+  "reason": 68,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-11-13T19:44:31",
+  "stop": "2026-11-14T12:09:06",
+  "durMin": 984.6,
+  "wh": 37383,
+  "kwh": 37.383,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-11-22T12:28:18",
+  "stop": "2026-11-22T13:37:47",
+  "durMin": 69.5,
+  "wh": 10889,
+  "kwh": 10.889,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-11-25T12:15:09",
+  "stop": "2026-11-26T06:49:14",
+  "durMin": 1114.1,
+  "wh": 47089,
+  "kwh": 47.089,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-12-11T16:17:34",
+  "stop": "2026-12-12T14:21:19",
+  "durMin": 1323.8,
+  "wh": 56595,
+  "kwh": 56.595,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-12-16T15:21:25",
+  "stop": "2026-12-16T16:43:48",
+  "durMin": 82.4,
+  "wh": 3956,
+  "kwh": 3.956,
+  "reason": 68,
+  "reasonTxt": "Normaal gestopt"
+ }
+]
