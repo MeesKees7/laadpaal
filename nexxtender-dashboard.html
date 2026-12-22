@@ -82,7 +82,7 @@ footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
 <div class="filters">
   <div><label for="fYear">Jaar</label><select id="fYear"></select></div>
   <div><label for="fMonth">Maand</label><select id="fMonth"></select></div>
-  <div><label for="fTariff">Tarief (€/kWh)</label><input type="number" id="fTariff" step="0.01" min="0" value="0.32" style="width:90px"></div>
+  <div><label for="fTariff">Tarief (€/kWh) — uitgegaan van 32 cent</label><input type="number" id="fTariff" step="0.01" min="0" value="0.32" style="width:90px"></div>
   <div class="check"><input type="checkbox" id="fHideZero" checked><label for="fHideZero" style="margin:0;text-transform:none;letter-spacing:0">Verberg 0-kWh sessies</label></div>
 </div>
 
@@ -649,8 +649,11 @@ function renderCharts(rows){
   charts.session = new Chart(document.getElementById('chartSession'),{
     type:'bar',
     data:{labels:ss.map((s,i)=>s.date+' '+s.time),
-          datasets:[{label:'kWh',data:ss.map(s=>s.kwh),backgroundColor:ss.map(s=>s.abort?'#f59e0b':'#22c55e'),borderRadius:4,maxBarThickness:26}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt3(c.raw)+' kWh'}}},scales:{x:{ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:16}},y:{beginAtZero:true,title:{display:true,text:'kWh'}}}}
+          datasets:[
+            {label:'kWh',data:ss.map(s=>s.kwh),backgroundColor:ss.map(s=>s.abort?'#f59e0b':'#22c55e'),borderRadius:4,maxBarThickness:26},
+            {type:'line',label:'Kosten (\u20ac)',data:ss.map(s=>Math.round(s.kwh*TARIFF*100)/100),borderColor:'#3b82f6',backgroundColor:'#3b82f6',pointRadius:2,borderWidth:2,tension:0.3,yAxisID:'y1'}
+          ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',callbacks:{label:c=>c.dataset.yAxisID==='y1' ? '\u20ac '+fmt2(c.raw) : fmt3(c.raw)+' kWh \u00b7 \u20ac '+fmt2(c.raw*TARIFF)}}},scales:{x:{ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:16}},y:{beginAtZero:true,title:{display:true,text:'kWh'}},y1:{position:'right',beginAtZero:true,title:{display:true,text:'\u20ac'},grid:{drawOnChartArea:false}}}}
   });
 }
 
