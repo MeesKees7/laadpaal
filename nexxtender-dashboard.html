@@ -647,12 +647,46 @@ function renderCharts(rows){
 
   const allSorted = [...rows].sort((a,b)=>new Date(a.start)-new Date(b.start));
   const MAX_POINTS = 60;
-  const ss = allSorted.length > MAX_POINTS ? allSorted.slice(-MAX_POINTS) : allSorted;
-  document.getElementById('sessionNote').textContent = allSorted.length > MAX_POINTS
-    ? 'Toont de laatste '+MAX_POINTS+' van '+allSorted.length+' sessies. Gebruik de jaar-/maandfilters om oudere sessies te bekijken.'
-    : '';
+  const y = document.getElementById('fYear').value, m = document.getElementById('fMonth').value;
+  let view = allSorted, note = '';
+  if (y==='all' && m==='all' && allSorted.length){
+    const lastMs = new Date(allSorted[allSorted.length-1].start).getTime();
+    const cutoff = lastMs - 91*24*3600*1000;
+    view = allSorted.filter(s=>new Date(s.start).getTime() >= cutoff);
+    if (view.length < allSorted.length)
+      note = 'Toont de laatste \u22483 maanden ('+view.length+' van '+allSorted.length+' sessies). Kies een jaar of maand voor de volledige historie.';
+  }
+  const ss = view.length > MAX_POINTS ? view.slice(-MAX_POINTS) : view;
+  if (!note && view.length > MAX_POINTS)
+    note = 'Toont de laatste '+MAX_POINTS+' van '+view.length+' sessies in deze periode.';
+  document.getElementById('sessionNote').textContent = note;
+  const monthIdx = ss.map(s=>s.year*12+s.month);
+  const monthBands = {
+    id:'monthBands',
+    beforeDatasetsDraw(c){
+      const a = c.chartArea, x = c.scales.x;
+      if (!a || !x || ss.length < 2) return;
+      const ctx = c.ctx; ctx.save();
+      const gap = Math.abs(x.getPixelForValue(1) - x.getPixelForValue(0));
+      const pad = gap * 0.45;
+      let gStart = 0, bands = 0;
+      for (let i = 1; i <= ss.length; i++){
+        if (i === ss.length || monthIdx[i] !== monthIdx[gStart]){
+          const x1 = x.getPixelForValue(gStart) - pad;
+          const x2 = x.getPixelForValue(i-1) + pad;
+          if (bands % 2 === 1){
+            ctx.fillStyle = 'rgba(59,130,246,0.08)';
+            ctx.fillRect(x1, a.top, x2-x1, a.bottom-a.top);
+          }
+          bands++; gStart = i;
+        }
+      }
+      ctx.restore();
+    }
+  };
   charts.session = new Chart(document.getElementById('chartSession'),{
     type:'bar',
+    plugins:[monthBands],
     data:{labels:ss.map((s,i)=>s.date+' '+s.time),
           datasets:[
             {label:'kWh',data:ss.map(s=>s.kwh),backgroundColor:ss.map(s=>s.abort?'#f59e0b':'#22c55e'),borderRadius:4,maxBarThickness:26},
