@@ -349,5 +349,14 @@
   "kwh": 3.956,
   "reason": 68,
   "reasonTxt": "Normaal gestopt"
+ },
+ {
+  "start": "2026-12-22T11:06:16",
+  "stop": "2026-12-22T16:39:30",
+  "durMin": 333.2,
+  "wh": 33596,
+  "kwh": 33.596,
+  "reason": 77,
+  "reasonTxt": "Normaal gestopt"
  }
 ]
