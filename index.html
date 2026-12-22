@@ -69,6 +69,7 @@ footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
   <div class="kpi blue"><div class="label">Totaal geladen energie</div><div class="value" id="kpiTotal">–</div><div class="sub" id="kpiTotalSub"></div></div>
   <div class="kpi green"><div class="label">Aantal laadsessies</div><div class="value" id="kpiCount">–</div><div class="sub" id="kpiCountSub"></div></div>
   <div class="kpi amber"><div class="label">Gemiddeld per sessie</div><div class="value" id="kpiAvg">–</div><div class="sub">kWh per sessie</div></div>
+  <div class="kpi green"><div class="label">Totale kosten</div><div class="value" id="kpiCost">–</div><div class="sub" id="kpiCostSub"></div></div>
 </div>
 
 <div class="panel" style="margin-bottom:20px">
@@ -81,7 +82,7 @@ footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
 <div class="filters">
   <div><label for="fYear">Jaar</label><select id="fYear"></select></div>
   <div><label for="fMonth">Maand</label><select id="fMonth"></select></div>
-  <div><label for="fReason">Stopreden</label><select id="fReason"></select></div>
+  <div><label for="fTariff">Tarief (€/kWh)</label><input type="number" id="fTariff" step="0.01" min="0" value="0.32" style="width:90px"></div>
   <div class="check"><input type="checkbox" id="fHideZero" checked><label for="fHideZero" style="margin:0;text-transform:none;letter-spacing:0">Verberg 0-kWh sessies</label></div>
 </div>
 
@@ -100,7 +101,8 @@ footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
         <th data-k="start">Starttijd<span class="arrow"></span></th>
         <th data-k="durMin">Duur<span class="arrow"></span></th>
         <th data-k="kwh">Verbruik (kWh)<span class="arrow"></span></th>
-        <th data-k="reasonTxt">Stopreden<span class="arrow"></span></th>
+        <th data-k="cost">Kosten (€)<span class="arrow"></span></th>
+        <th data-k="avgKw">Gem. vermogen (kW)<span class="arrow"></span></th>
       </tr></thead>
       <tbody></tbody>
     </table>
@@ -110,8 +112,8 @@ footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
 
 <footer>
   <strong>Datakwaliteit:</strong> 39 CDR-records gedecodeerd (start/unix-tijdstempel, stop, meterstand voor/na in Wh, stopreden, CRC).
-  5 sessies hebben 0 kWh (afgebroken of zonder energietransfer, stopreden 0x40) — ze blijven in de dataset maar worden standaard verborgen via het filter.
-  De meterstand in Wh is per sessie naar kWh omgerekend ((eind − begin)/1000). De klok van de laadpaal staat op 2026; tijdstempels zijn ongewijzigd overgenomen.
+  5 sessies hebben 0 kWh (afgebroken of zonder energietransfer) — ze blijven in de dataset maar worden standaard verborgen via het filter.
+  De meterstand in Wh is per sessie naar kWh omgerekend ((eind − begin)/1000). Kosten = kWh × tarief (standaard \u20ac 0,32 per kWh, aanpasbaar in het filter; bewaard in je browser). De klok van de laadpaal staat op 2026; tijdstempels zijn ongewijzigd overgenomen.
   Er zijn geen badge-/laadpas-ID's in de export aangetroffen (autorisatieveld is leeg). Geüploade data wordt uitsluitend lokaal (localStorage) in je browser bewaard en verdwijnt met de knop “Herstel oorspronkelijke data”.
 </footer>
 </div>
@@ -482,11 +484,13 @@ function enrich(s){
     time: d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}),
     year: d.getFullYear(), month: d.getMonth(),
     durTxt: s.durMin>=60 ? Math.floor(s.durMin/60)+'u '+Math.round(s.durMin%60)+'m' : Math.round(s.durMin)+'m',
+    avgKw: s.durMin>0 ? Math.round(s.kwh/(s.durMin/60)*100)/100 : 0,
     abort: s.kwh===0,
   });
 }
 
 let ALL = [];
+let TARIFF = (()=>{ const v = parseFloat(localStorage.getItem('nexxtender-tariff')); return isFinite(v) && v>0 ? v : 0.32; })();
 
 const LS_KEY = 'nexxtender-sessions-v1';
 const REASONS = {0x40:"Afgebroken / geen energie",0x44:"Normaal gestopt",0x45:"Normaal gestopt",0x46:"Gestopt",0x4d:"Normaal gestopt",0x50:"Gestopt"};
@@ -586,12 +590,10 @@ let charts = {};
 function getFiltered(){
   const y = document.getElementById('fYear').value;
   const m = document.getElementById('fMonth').value;
-  const r = document.getElementById('fReason').value;
   const hideZero = document.getElementById('fHideZero').checked;
   return ALL.filter(s =>
     (y==='all' || s.year==+y) &&
     (m==='all' || s.month==+m) &&
-    (r==='all' || s.reasonTxt===r) &&
     (!hideZero || s.kwh>0)
   );
 }
@@ -599,12 +601,19 @@ function getFiltered(){
 function initFilters(){
   const years = [...new Set(ALL.map(s=>s.year))].sort();
   const months = [...new Set(ALL.map(s=>s.month))].sort((a,b)=>a-b);
-  const reasons = [...new Set(ALL.map(s=>s.reasonTxt))];
   const fill = (id, opts) => { const el=document.getElementById(id); el.innerHTML = opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join(''); };
   fill('fYear', [['all','Alle jaren']].concat(years.map(y=>[y,y])));
   fill('fMonth', [['all','Alle maanden']].concat(months.map(m=>[m,MONTHS[m]])));
-  fill('fReason', [['all','Alle redenen']].concat(reasons.map(r=>[r,r])));
-  ['fYear','fMonth','fReason','fHideZero'].forEach(id=>document.getElementById(id).addEventListener('change', render));
+  const tEl = document.getElementById('fTariff');
+  tEl.value = TARIFF.toFixed(2).replace('.', ',');
+  tEl.addEventListener('change', ()=>{
+    const v = parseFloat(String(tEl.value).replace(',', '.'));
+    TARIFF = isFinite(v) && v >= 0 ? v : 0.32;
+    tEl.value = String(TARIFF).replace('.', ',');
+    localStorage.setItem('nexxtender-tariff', String(TARIFF));
+    render();
+  });
+  ['fYear','fMonth','fHideZero'].forEach(id=>document.getElementById(id).addEventListener('change', render));
 }
 
 function renderKpis(rows){
@@ -612,6 +621,8 @@ function renderKpis(rows){
   document.getElementById('kpiTotal').textContent = fmt2(total)+' kWh';
   document.getElementById('kpiCount').textContent = rows.length;
   document.getElementById('kpiAvg').textContent = rows.length ? fmt2(total/rows.length)+' kWh' : '–';
+  document.getElementById('kpiCost').textContent = '\u20ac '+fmt2(total*TARIFF);
+  document.getElementById('kpiCostSub').textContent = 'aangenomen tarief \u20ac '+TARIFF.toFixed(2).replace('.',',')+' per kWh';
   const dmin = Math.min(...rows.map(s=>+new Date(s.start)));
   const dmax = Math.max(...rows.map(s=>+new Date(s.stop)));
   document.getElementById('kpiTotalSub').textContent = 'in de geselecteerde periode';
@@ -631,7 +642,7 @@ function renderCharts(rows){
     type:'bar',
     data:{labels:mk.map(k=>MONTHS[+k.slice(5)]+' '+k.slice(0,4)),
           datasets:[{label:'kWh',data:mk.map(k=>byMonth[k]),backgroundColor:'#3b82f6',borderRadius:6,maxBarThickness:48}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt3(c.raw)+' kWh'}}},scales:{y:{beginAtZero:true,title:{display:true,text:'kWh'}}}}
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt3(c.raw)+' kWh \u00b7 \u20ac '+fmt2(c.raw*TARIFF)}}},scales:{y:{beginAtZero:true,title:{display:true,text:'kWh'}}}}
   });
 
   const ss = [...rows].sort((a,b)=>new Date(a.start)-new Date(b.start));
@@ -646,6 +657,7 @@ function renderCharts(rows){
 let sortKey='start', sortDir=-1;
 function renderTable(rows){
   const tb = document.querySelector('#tbl tbody');
+  rows.forEach(s=>{ s.cost = s.kwh*TARIFF; });
   const sorted = [...rows].sort((a,b)=>{
     const va=a[sortKey], vb=b[sortKey];
     const c = typeof va==='number' ? va-vb : String(va).localeCompare(String(vb));
@@ -654,7 +666,8 @@ function renderTable(rows){
   tb.innerHTML = sorted.map(s=>`<tr class="${s.abort?'zero':''}">
     <td>${s.date}</td><td>${s.time}</td><td>${s.durTxt}</td>
     <td style="font-weight:600">${fmt3(s.kwh)}</td>
-    <td><span class="badge ${s.abort?'abort':''}">${s.reasonTxt}</span></td></tr>`).join('');
+    <td>\u20ac ${fmt2(s.cost)}</td>
+    <td>${s.avgKw.toFixed(2).replace('.',',')}</td></tr>`).join('');
   document.getElementById('tblCount').textContent = '('+rows.length+' sessies)';
   document.querySelectorAll('#tbl th').forEach(th=>{
     th.querySelector('.arrow').textContent = th.dataset.k===sortKey ? (sortDir>0?'▲':'▼') : '';
@@ -669,10 +682,12 @@ document.querySelectorAll('#tbl th').forEach(th=>th.addEventListener('click',()=
 
 document.getElementById('btnCsv').addEventListener('click',()=>{
   const rows = getFiltered();
-  const head = ['Datum','Starttijd','Eindtijd','Duur (min)','Verbruik (kWh)','Stopreden'];
+  const head = ['Datum','Starttijd','Eindtijd','Duur (min)','Verbruik (kWh)','Kosten (EUR)','Tarief (EUR/kWh)','Gem. vermogen (kW)'];
   const lines = [head.join(';')].concat(rows.map(s=>[
     s.date, s.time, new Date(s.stop).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}),
-    String(s.durMin).replace('.',','), String(s.kwh.toFixed(3)).replace('.',','), s.reasonTxt
+    String(s.durMin).replace('.',','), String(s.kwh.toFixed(3)).replace('.',','),
+    (s.kwh*TARIFF).toFixed(2).replace('.',','), TARIFF.toFixed(2).replace('.',','),
+    s.avgKw.toFixed(2).replace('.',',')
   ].join(';')));
   const blob = new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');

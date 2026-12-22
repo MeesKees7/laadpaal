@@ -8,6 +8,7 @@ Interactief dashboard voor laadsessies van een Powerdale Nexxtender-laadpaal, ge
 - `decode_cdr.py` — script dat nieuwe CDR-exports decodeert naar `sessions.json`.
 
 ## Data
+- Kosten per sessie = kWh × tarief (standaard € 0,32/kWh, aanpasbaar in het filter en lokaal bewaard in de browser).
 - 39 laadsessies (jul–dec, klok van de paal staat op 2026), totaal **797,024 kWh**.
 - Meterstanden zijn in Wh; per sessie omgerekend naar kWh: (eindstand − beginstand) / 1000.
 - 5 sessies hebben 0 kWh (afgebroken, stopreden 0x40) — bewaard in de data, standaard verborgen in het dashboard.
