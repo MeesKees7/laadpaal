@@ -605,11 +605,11 @@ function initFilters(){
   fill('fYear', [['all','Alle jaren']].concat(years.map(y=>[y,y])));
   fill('fMonth', [['all','Alle maanden']].concat(months.map(m=>[m,MONTHS[m]])));
   const tEl = document.getElementById('fTariff');
-  tEl.value = TARIFF.toFixed(2).replace('.', ',');
+  tEl.value = TARIFF.toFixed(2);
   tEl.addEventListener('change', ()=>{
     const v = parseFloat(String(tEl.value).replace(',', '.'));
     TARIFF = isFinite(v) && v >= 0 ? v : 0.32;
-    tEl.value = String(TARIFF).replace('.', ',');
+    tEl.value = TARIFF.toFixed(2);
     localStorage.setItem('nexxtender-tariff', String(TARIFF));
     render();
   });
