@@ -88,7 +88,7 @@ footer{margin-top:24px;color:var(--muted);font-size:.78rem;line-height:1.6}
 
 <div class="grid">
   <div class="panel"><h2>Maandoverzicht — kWh per maand</h2><div class="chart-box"><canvas id="chartMonth"></canvas></div></div>
-  <div class="panel"><h2>Sessie-overzicht — kWh per sessie</h2><div class="chart-box tall"><canvas id="chartSession"></canvas></div></div>
+  <div class="panel"><h2>Sessie-overzicht — kWh per sessie</h2><div class="chart-box tall"><canvas id="chartSession"></canvas></div><p class="note" id="sessionNote"></p></div>
   <div class="panel">
     <div class="toolbar">
       <h2 style="margin:0">Gedetailleerde sessietabel <span style="color:var(--muted);font-weight:400" id="tblCount"></span></h2>
@@ -645,7 +645,12 @@ function renderCharts(rows){
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt3(c.raw)+' kWh \u00b7 \u20ac '+fmt2(c.raw*TARIFF)}}},scales:{y:{beginAtZero:true,title:{display:true,text:'kWh'}}}}
   });
 
-  const ss = [...rows].sort((a,b)=>new Date(a.start)-new Date(b.start));
+  const allSorted = [...rows].sort((a,b)=>new Date(a.start)-new Date(b.start));
+  const MAX_POINTS = 60;
+  const ss = allSorted.length > MAX_POINTS ? allSorted.slice(-MAX_POINTS) : allSorted;
+  document.getElementById('sessionNote').textContent = allSorted.length > MAX_POINTS
+    ? 'Toont de laatste '+MAX_POINTS+' van '+allSorted.length+' sessies. Gebruik de jaar-/maandfilters om oudere sessies te bekijken.'
+    : '';
   charts.session = new Chart(document.getElementById('chartSession'),{
     type:'bar',
     data:{labels:ss.map((s,i)=>s.date+' '+s.time),
