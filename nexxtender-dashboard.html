@@ -660,10 +660,10 @@ function renderCharts(rows){
   let view = allSorted, note = '';
   if (y==='all' && m==='all' && allSorted.length){
     const lastMs = new Date(allSorted[allSorted.length-1].start).getTime();
-    const cutoff = lastMs - 91*24*3600*1000;
+    const cutoff = lastMs - 122*24*3600*1000;
     view = allSorted.filter(s=>new Date(s.start).getTime() >= cutoff);
     if (view.length < allSorted.length)
-      note = 'Toont de laatste \u22483 maanden ('+view.length+' van '+allSorted.length+' sessies). Kies een jaar of maand voor de volledige historie.';
+      note = 'Toont de laatste \u22484 maanden ('+view.length+' van '+allSorted.length+' sessies). Kies een jaar of maand voor de volledige historie.';
   }
   const ss = view.length > MAX_POINTS ? view.slice(-MAX_POINTS) : view;
   if (!note && view.length > MAX_POINTS)
@@ -698,10 +698,9 @@ function renderCharts(rows){
     plugins:[monthBands],
     data:{labels:ss.map((s,i)=>s.date+' '+s.time),
           datasets:[
-            {label:'kWh',data:ss.map(s=>s.kwh),backgroundColor:ss.map(s=>s.abort?'#f59e0b':'#22c55e'),borderRadius:4,maxBarThickness:26},
-            {type:'line',label:'Kosten (\u20ac)',data:ss.map(s=>Math.round(s.kwh*TARIFF*100)/100),borderColor:'#3b82f6',backgroundColor:'#3b82f6',pointRadius:2,borderWidth:2,tension:0.3,yAxisID:'y1'}
+            {label:'kWh',data:ss.map(s=>s.kwh),backgroundColor:ss.map(s=>s.abort?'#f59e0b':'#22c55e'),borderRadius:4,maxBarThickness:26}
           ]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',callbacks:{label:c=>c.dataset.yAxisID==='y1' ? '\u20ac '+fmt2(c.raw) : fmt3(c.raw)+' kWh \u00b7 \u20ac '+fmt2(c.raw*TARIFF)}}},scales:{x:{ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:16}},y:{beginAtZero:true,title:{display:true,text:'kWh'}},y1:{position:'right',beginAtZero:true,title:{display:true,text:'\u20ac'},grid:{drawOnChartArea:false}}}}
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt3(c.raw)+' kWh \u00b7 \u20ac '+fmt2(c.raw*TARIFF)}}},scales:{x:{ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:16}},y:{beginAtZero:true,title:{display:true,text:'kWh'}}}}
   });
 }
 
